@@ -396,7 +396,9 @@ export class SQLiteDriver extends Driver<SQLiteDriver.Config> {
     const model = this.model(table)
     data = this.sql.dump(data, model)
     const keys = Object.keys(data)
-    const sql = `INSERT INTO ${escapeId(table)} (${this._joinKeys(keys)}) VALUES (${Array(keys.length).fill('?').join(', ')})`
+    const sql = keys.length
+      ? `INSERT INTO ${escapeId(table)} (${this._joinKeys(keys)}) VALUES (${Array(keys.length).fill('?').join(', ')})`
+      : `INSERT INTO ${escapeId(table)} DEFAULT VALUES`
     return this._run(sql, keys.map(key => data[key] ?? null), () => this._get(`SELECT last_insert_rowid() AS id`))
   }
 
