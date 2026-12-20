@@ -3,7 +3,7 @@ import Database from '@cordisjs/database'
 import PostgresDriver from '@cordisjs/database-postgres'
 import LoggerConsole from '@cordisjs/logger-console'
 import test from '@cordisjs/database-tests'
-import { afterAll, beforeAll, describe } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 describe('@cordisjs/database-postgres', () => {
   const ctx = new Context()
@@ -31,5 +31,13 @@ describe('@cordisjs/database-postgres', () => {
         elementQuery: false,
       },
     },
+  })
+
+  it('creates a row without columns using DEFAULT VALUES', async () => {
+    (ctx.database as any).extend('pg_auto_parent', { id: 'unsigned' }, { autoInc: true })
+    const created = await ctx.database.create('pg_auto_parent' as never, {} as never)
+    expect(created).toEqual({ id: expect.any(Number) })
+    expect(created.id).toBeGreaterThan(0)
+    expect(await ctx.database.get('pg_auto_parent' as never, {} as never)).toEqual([created])
   })
 })
