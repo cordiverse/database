@@ -361,11 +361,11 @@ export class PostgresDriver extends Driver<PostgresDriver.Config> {
     const builder = new PostgresBuilder(this, sel.tables)
     const formatted = builder.dump(data, model)
     const keys = Object.keys(formatted)
-    const [row] = await this.query([
+    const [row] = await this.query(keys.length ? [
       `INSERT INTO ${builder.escapeId(table)} (${keys.map(builder.escapeId).join(', ')})`,
       `VALUES (${keys.map(key => builder.escapePrimitive(formatted[key], model.getType(key))).join(', ')})`,
       `RETURNING *`,
-    ].join(' '))
+    ].join(' ') : `INSERT INTO ${builder.escapeId(table)} DEFAULT VALUES RETURNING *`)
     return builder.load(row, model)
   }
 
