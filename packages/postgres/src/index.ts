@@ -523,6 +523,8 @@ export class PostgresDriver extends Driver<PostgresDriver.Config> {
       if (column.data_type !== def) return true
     } else if (typename === 'varchar') {
       if (column.data_type !== 'character varying') return true
+    } else if (typename === 'double') {
+      if (column.data_type !== 'double precision') return true
     } else if (typename !== column.data_type) return true
     switch (field.deftype) {
       case 'integer':
